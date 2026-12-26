@@ -1,4 +1,4 @@
-""" InsulinIPCalc v3.0 Copyright (C) 2015-2026 John George K., xeonfusion@yahoo.com
+""" InsulinIPCalc v3.0 Copyright (C) 2015-2027 John George K., xeonfusion@yahoo.com
 Modified Yale insulin infusion protocol calculation with Python webassembly.
 """
 
@@ -45,7 +45,7 @@ def calculate_delta(infusion_rate: float) -> float:
 
 def set_rate_at(change_bs: float, infusion_rate: float, delta: float, target_unit: str) -> CalculationResult:
     unit = "mmol/L" if target_unit == "mmol" else "mg/dL"
-    new_rate = infusion_rate + delta
+    new_rate = max(infusion_rate + delta, 0.0)
     rate = f"{new_rate:.1f} Units/hr"
     
     displayed_change = round_away_from_zero(change_bs / 18, 2) if target_unit == "mmol" else change_bs
@@ -66,7 +66,7 @@ def reduce_1_delta(change_bs: float, infusion_rate: float, target_unit: str) -> 
 
 def reduce_2_delta(infusion_rate: float) -> CalculationResult:
     delta = -2 * calculate_delta(infusion_rate)
-    new_rate = infusion_rate + delta
+    new_rate = max(infusion_rate + delta, 0.0)
     return CalculationResult(
         f"HOLD infusion for 30min, then set at {new_rate:.1f} Units/hr",
         "Large blood glucose reduction, hold and reduce Insulin infusion by 2Delta",
